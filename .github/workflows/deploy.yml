@@ -24,7 +24,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip erdeni-react-portfolio.zip -d /tmp/erdeni
+          unzip erdeni-react-portfolio-1.zip -d /tmp/erdeni
           cp -a /tmp/erdeni/erdeni-react/. .
 
       - name: Setup Node

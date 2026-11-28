@@ -1,0 +1,60 @@
+
+name: Deploy ERDENI Portfolio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip erdeni-react-portfolio.zip -d /tmp/erdeni
+          cp -a /tmp/erdeni/erdeni-react/. .
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Download Molten Metal
+        run: |
+          mkdir -p src/components
+          curl -fsSL https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/content/Backgrounds/MoltenMetal/MoltenMetal.jsx -o src/components/MoltenMetal.jsx
+          curl -fsSL https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/content/Backgrounds/MoltenMetal/MoltenMetal.css -o src/components/MoltenMetal.css
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
